@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { MODAL_TYPE, MODAL_COPY } from '../constants/modal';
 
 export const ResultModal = ({ isOpen, onClose, type, data }) => {
   useEffect(() => {
@@ -21,8 +22,9 @@ export const ResultModal = ({ isOpen, onClose, type, data }) => {
 
   if (!isOpen) return null;
 
-  const isSuccess = type === 'success';
+  const isSuccess = type === MODAL_TYPE.SUCCESS;
   const isDag = data?.is_dag;
+  const copy = isSuccess ? MODAL_COPY.success : MODAL_COPY.error;
 
   return (
     <div className="modal-overlay" onClick={onClose} role="presentation">
@@ -58,28 +60,26 @@ export const ResultModal = ({ isOpen, onClose, type, data }) => {
         </div>
 
         <h2 id="result-modal-title" className="result-modal-title">
-          {isSuccess ? 'Pipeline Analysis Complete' : 'Submission Failed'}
+          {copy.title}
         </h2>
 
-        <p className="result-modal-subtitle">
-          {isSuccess
-            ? 'Your pipeline was parsed successfully.'
-            : 'We could not analyze your pipeline.'}
-        </p>
+        <p className="result-modal-subtitle">{copy.subtitle}</p>
 
         {isSuccess ? (
           <div className="result-modal-stats">
             <div className="result-stat">
               <span className="result-stat-value">{data.num_nodes}</span>
-              <span className="result-stat-label">Nodes</span>
+              <span className="result-stat-label">{MODAL_COPY.stats.nodes}</span>
             </div>
             <div className="result-stat">
               <span className="result-stat-value">{data.num_edges}</span>
-              <span className="result-stat-label">Edges</span>
+              <span className="result-stat-label">{MODAL_COPY.stats.edges}</span>
             </div>
             <div className={`result-stat result-stat--dag ${isDag ? 'valid' : 'invalid'}`}>
               <span className="result-stat-value">{isDag ? '✓' : '✗'}</span>
-              <span className="result-stat-label">{isDag ? 'Valid DAG' : 'Not a DAG'}</span>
+              <span className="result-stat-label">
+                {isDag ? MODAL_COPY.stats.validDag : MODAL_COPY.stats.invalidDag}
+              </span>
             </div>
           </div>
         ) : (
@@ -90,13 +90,11 @@ export const ResultModal = ({ isOpen, onClose, type, data }) => {
         )}
 
         {isSuccess && !isDag && (
-          <div className="result-modal-warning">
-            This pipeline contains a cycle. Remove circular connections to make it a valid DAG.
-          </div>
+          <div className="result-modal-warning">{MODAL_COPY.success.dagWarning}</div>
         )}
 
         <button type="button" className="result-modal-button" onClick={onClose}>
-          {isSuccess ? 'Got it' : 'Close'}
+          {copy.buttonLabel}
         </button>
       </div>
     </div>

@@ -1,10 +1,6 @@
 import { createSlice } from '@reduxjs/toolkit';
-import {
-  addEdge,
-  applyNodeChanges,
-  applyEdgeChanges,
-  MarkerType,
-} from 'reactflow';
+import { addEdge, applyNodeChanges, applyEdgeChanges } from 'reactflow';
+import { EDGE_DEFAULTS } from '../constants/pipeline';
 
 const initialState = {
   nodes: [],
@@ -23,15 +19,7 @@ const pipelineSlice = createSlice({
       state.edges = applyEdgeChanges(action.payload, state.edges);
     },
     onConnect: (state, action) => {
-      state.edges = addEdge(
-        {
-          ...action.payload,
-          type: 'smoothstep',
-          animated: true,
-          markerEnd: { type: MarkerType.Arrow, height: '20px', width: '20px' },
-        },
-        state.edges
-      );
+      state.edges = addEdge({ ...action.payload, ...EDGE_DEFAULTS }, state.edges);
     },
     addNode: (state, action) => {
       state.nodes.push(action.payload);

@@ -1,31 +1,10 @@
 import { useState, useEffect, useRef } from 'react';
 import { BaseNode } from './BaseNode';
-
-const VARIABLE_REGEX = /\{\{\s*([a-zA-Z_$][a-zA-Z0-9_$]*)\s*\}\}/g;
-
-const extractVariables = (text) => {
-  const variables = [];
-  const seen = new Set();
-  let match;
-
-  while ((match = VARIABLE_REGEX.exec(text)) !== null) {
-    const name = match[1];
-    if (!seen.has(name)) {
-      seen.add(name);
-      variables.push(name);
-    }
-  }
-
-  return variables;
-};
-
-const getHandleTop = (index, total) => {
-  if (total <= 1) return '50%';
-  return `${((index + 1) / (total + 1)) * 100}%`;
-};
+import { TEXT_NODE_DEFAULTS } from '../constants/textNode';
+import { extractVariables, getHandleTop } from '../utils/textNode';
 
 export const TextNode = ({ id, data }) => {
-  const [text, setText] = useState(data?.text || '{{input}}');
+  const [text, setText] = useState(data?.text || TEXT_NODE_DEFAULTS.text);
   const textareaRef = useRef(null);
   const nodeRef = useRef(null);
 
@@ -37,12 +16,15 @@ export const TextNode = ({ id, data }) => {
     if (!textarea || !node) return;
 
     textarea.style.height = 'auto';
-    const newHeight = Math.max(60, textarea.scrollHeight);
+    const newHeight = Math.max(TEXT_NODE_DEFAULTS.minTextareaHeight, textarea.scrollHeight);
     textarea.style.height = `${newHeight}px`;
 
-    const contentWidth = Math.max(200, textarea.scrollWidth + 48);
-    node.style.width = `${Math.min(contentWidth, 400)}px`;
-    node.style.minHeight = `${newHeight + 80}px`;
+    const contentWidth = Math.max(
+      TEXT_NODE_DEFAULTS.minWidth,
+      textarea.scrollWidth + TEXT_NODE_DEFAULTS.widthPadding
+    );
+    node.style.width = `${Math.min(contentWidth, TEXT_NODE_DEFAULTS.maxWidth)}px`;
+    node.style.minHeight = `${newHeight + TEXT_NODE_DEFAULTS.heightPadding}px`;
   }, [text]);
 
   const handles = [
@@ -64,7 +46,10 @@ export const TextNode = ({ id, data }) => {
       handles={handles}
       className="node-text"
       nodeRef={nodeRef}
-      style={{ minWidth: 200, minHeight: 120 }}
+      style={{
+        minWidth: TEXT_NODE_DEFAULTS.minWidth,
+        minHeight: TEXT_NODE_DEFAULTS.minHeight,
+      }}
     >
       <div className="text-node-container">
         <label className="pipeline-field">
@@ -74,7 +59,7 @@ export const TextNode = ({ id, data }) => {
             className="pipeline-textarea"
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="Use {{variable}} for inputs"
+            placeholder={TEXT_NODE_DEFAULTS.placeholder}
             rows={2}
           />
         </label>

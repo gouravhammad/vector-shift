@@ -1,11 +1,5 @@
 import { Handle, Position } from 'reactflow';
-
-const POSITION_MAP = {
-  left: Position.Left,
-  right: Position.Right,
-  top: Position.Top,
-  bottom: Position.Bottom,
-};
+import { HANDLE_POSITION_MAP } from '../constants/handles';
 
 export const BaseNode = ({
   id,
@@ -26,7 +20,7 @@ export const BaseNode = ({
         <Handle
           key={handle.id || `${id}-${handle.name}`}
           type="target"
-          position={POSITION_MAP[handle.position] || Position.Left}
+          position={HANDLE_POSITION_MAP[handle.position] || Position.Left}
           id={handle.id || `${id}-${handle.name}`}
           style={handle.style}
           className="pipeline-handle"
@@ -44,7 +38,7 @@ export const BaseNode = ({
         <Handle
           key={handle.id || `${id}-${handle.name}`}
           type="source"
-          position={POSITION_MAP[handle.position] || Position.Right}
+          position={HANDLE_POSITION_MAP[handle.position] || Position.Right}
           id={handle.id || `${id}-${handle.name}`}
           style={handle.style}
           className="pipeline-handle"
