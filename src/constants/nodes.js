@@ -29,3 +29,7 @@ export const DND_CONFIG = {
   effectAllowed: 'move',
   effect: 'move',
 };
+
+export const NODE_ACTIONS = {
+  deleteAriaLabel: 'Remove node from canvas',
+};

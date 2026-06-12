@@ -8,12 +8,24 @@ const initialState = {
   nodeIDs: {},
 };
 
+const removeEdgesForNodes = (edges, nodeIds) =>
+  edges.filter((edge) => !nodeIds.includes(edge.source) && !nodeIds.includes(edge.target));
+
 const pipelineSlice = createSlice({
   name: 'pipeline',
   initialState,
   reducers: {
     onNodesChange: (state, action) => {
-      state.nodes = applyNodeChanges(action.payload, state.nodes);
+      const changes = action.payload;
+      const removedIds = changes
+        .filter((change) => change.type === 'remove')
+        .map((change) => change.id);
+
+      state.nodes = applyNodeChanges(changes, state.nodes);
+
+      if (removedIds.length > 0) {
+        state.edges = removeEdgesForNodes(state.edges, removedIds);
+      }
     },
     onEdgesChange: (state, action) => {
       state.edges = applyEdgeChanges(action.payload, state.edges);
@@ -47,6 +59,11 @@ const pipelineSlice = createSlice({
         node.data = { ...node.data, [fieldName]: fieldValue };
       }
     },
+    deleteNode: (state, action) => {
+      const nodeId = action.payload;
+      state.nodes = state.nodes.filter((node) => node.id !== nodeId);
+      state.edges = removeEdgesForNodes(state.edges, [nodeId]);
+    },
   },
 });
 
@@ -57,6 +74,7 @@ export const {
   addNode,
   addNodeFromDrop,
   updateNodeField,
+  deleteNode,
 } = pipelineSlice.actions;
 
 export default pipelineSlice.reducer;
